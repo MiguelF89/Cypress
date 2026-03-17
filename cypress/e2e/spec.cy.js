@@ -1,44 +1,33 @@
-describe("Exercicio 1-adicionar tarefasd na lista", () => {
+describe('verificação de Acesso a rotas internas', () => {
+    const baseUrl = 'https://opensource-demo.orangehrmlive.com/web/index.php';
 
     beforeEach(() => {
-        cy.visit('https://todomvc.com/examples/react/dist/#/')
+        cy.loginOrange('Admin', 'admin123');
+    });
+
+    it('Deve carreagar a rota de admin diretamente', () => {
+        cy.visit(`${baseUrl}/admin/viewSystemUsers`);
+
+        //verica se o titulo da seção é admin
+        cy.get('.oxd-topbar-header-title').should('contain', 'Admin');
+        cy.url().should('include', '/admin/viewSystemUsers');
+    });
+
+    it('Deve carregar a rota de PIM (funcionários) normalmente', () => {
+        cy.visit(`${baseUrl}/pim/viewEmployeeList`);
+
+        cy.get('.oxd-topbar-header-title')
+        .should('contain', 'PIM');
+        //verica se o a tabela de funcionários está visível
+        cy.get('.orangehrm-employee-list').should('be.visible');
     })
-    
-    it('Deve adicionar uma tarefa e validar se aparece ma lista', () => {
-        //verifica se o campo está visivel
-        cy.get('.new-todo').should('be.visible');
-        //digitar a tarefa e pressionar enter
-        cy.get('.new-todo').type('Estudar Cypress{enter}');
-        //Valida se a tarefa aparece na lista
-        cy.get('.todo-list').should('contain', 'Estudar Cypress');
-        //verifica se existe exatamente um item na lista
-        cy.get('.todo-list li').should('have.length', 1);
 
-    })
-})
+    it('Deve impedir acesso ao redirecionar para login se o token for inválido', () => {
+        //simulando um "Logout" limpando os cookies
+        cy.clearCookies();
+        cy.visit(`${baseUrl}/admin/viewSystemUsers`);
 
-describe('Exercicio 2 - Concluir e filtrar tarefas', () => {
-        beforeEach(() => {
-        cy.visit('https://todomvc.com/examples/react/dist/#/') 
-})
-
-    it('Deve concluir uma tarefa e validar os filtros', () => {
-        //Adicionar três tarefas
-        cy.get('.new-todo').type('Estudar Cypress{enter}');
-        cy.get('.new-todo').type('Fazer exercicios{enter}');
-        cy.get('.new-todo').type('Revisar testes{enter}');
-        
-        //Marcar a primeira tarefa como concluída
-        cy.get('.todo-list li').first().find('.toggle').click();
-        //Verificar o contador de tarefas restantes
-        cy.get('.todo-count').should('contain', '2 items left');
-        //Filtrar tarefas concluidas
-        cy.contains('Completed').click();
-        cy.get('.todo-list li').should('have.length', 1).should('contain', 'Estudar Cypress');
-        //Filtrar tarefas ativas
-        cy.contains('Active').click();
-        cy.get('.todo-list li').should('have.length', 2).should('contain','Fazer exercicios');
-        
-
+        // O sistema deve mandar de volta para a tela de login
+        cy.url().should('include', '/auth/login');
     })
 })
